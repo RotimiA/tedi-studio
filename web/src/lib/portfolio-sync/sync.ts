@@ -330,7 +330,7 @@ async function read<T>(
   query: string,
   params: Record<string, unknown>,
 ) {
-  const fetchRaw = client.fetch as unknown as (
+  const fetchRaw = client.fetch.bind(client) as unknown as (
     query: string,
     params: Record<string, unknown>,
     options: {perspective: "raw"},
