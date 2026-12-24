@@ -117,24 +117,42 @@ export type Post = {
   _rev: string;
   title?: string;
   slug?: Slug;
-  body?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
+  publishStatus?: "draft" | "readyForReview" | "published" | "unpublished";
+  publishedAt?: string;
+  contentTypes?: Array<string>;
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+      }
+  >;
+  notionPageId?: string;
+  sourceUpdatedAt?: string;
+  lastSyncedAt?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -250,40 +268,54 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint;
 
-// Source: ../web/src/app/[slug]/page.tsx
-// Variable: POST_QUERY
-// Query: *[_type == "post" && slug.current == $slug][0]{ _id, title, body }
-export type POST_QUERY_RESULT = {
-  _id: string;
-  title: string | null;
-  body: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }> | null;
-} | null;
-
-// Source: ../web/src/app/page.tsx
+// Source: ../web/src/sanity/queries.ts
 // Variable: POSTS_QUERY
-// Query: *[_type == "post" && defined(slug.current)] | order(_createdAt desc){ _id, title, slug }
+// Query: *[_type == "post" && publishStatus == "published" && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc) {    _id,    title,    "slug": slug.current,    publishedAt  }
 export type POSTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: Slug | null;
+  slug: string | null;
+  publishedAt: string | null;
 }>;
+
+// Source: ../web/src/sanity/queries.ts
+// Variable: POST_QUERY
+// Query: *[_type == "post" && publishStatus == "published" && slug.current == $slug][0]{    _id,    title,    publishedAt,    body  }
+export type POST_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  publishedAt: string | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+      }
+  > | null;
+} | null;
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: PROJECTS_QUERY
@@ -356,8 +388,8 @@ export type PROJECT_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_type == "post" && slug.current == $slug][0]{ _id, title, body }': POST_QUERY_RESULT;
-    '*[_type == "post" && defined(slug.current)] | order(_createdAt desc){ _id, title, slug }': POSTS_QUERY_RESULT;
+    '*[_type == "post" && publishStatus == "published" && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc) {\n    _id,\n    title,\n    "slug": slug.current,\n    publishedAt\n  }': POSTS_QUERY_RESULT;
+    '*[_type == "post" && publishStatus == "published" && slug.current == $slug][0]{\n    _id,\n    title,\n    publishedAt,\n    body\n  }': POST_QUERY_RESULT;
     '*[_type == "project" && portfolioStatus == "published" && defined(slug.current)] | order(title asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    summary,\n    disciplines\n  }': PROJECTS_QUERY_RESULT;
     '*[_type == "project" && portfolioStatus == "published" && slug.current == $slug][0]{\n    _id,\n    title,\n    summary,\n    description,\n    objective,\n    role,\n    disciplines,\n    tools,\n    deliverablesText,\n    outcomesText,\n    startDate,\n    endDate,\n    projectUrl,\n    mainImage,\n    body\n  }': PROJECT_QUERY_RESULT;
   }
