@@ -1,9 +1,9 @@
 export class SyncError extends Error {
-  constructor(
-    message: string,
-    readonly category: string,
-  ) {
+  category: string;
+
+  constructor(message: string, category: string) {
     super(message);
     this.name = "SyncError";
+    this.category = category;
   }
 }
