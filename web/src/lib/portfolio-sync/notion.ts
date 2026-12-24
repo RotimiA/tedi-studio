@@ -18,7 +18,27 @@ type NotionPageList = {
 };
 
 export async function listProjectPages() {
-  const dataSourceId = requiredEnv("NOTION_PROJECTS_DATA_SOURCE_ID");
+  return listPages(requiredEnv("NOTION_PROJECTS_DATA_SOURCE_ID"));
+}
+
+export async function listPostPages() {
+  return listPages(requiredEnv("NOTION_POSTS_DATA_SOURCE_ID"));
+}
+
+export async function getProjectPage(pageId: string) {
+  return getPage(pageId);
+}
+
+export async function getPage(pageId: string) {
+  try {
+    return await notionRequest<NotionPage>(`/pages/${pageId}`);
+  } catch (error) {
+    if (error instanceof SyncError && error.category === "not_found") return null;
+    throw error;
+  }
+}
+
+async function listPages(dataSourceId: string) {
   const pages: NotionPage[] = [];
   let cursor: string | undefined;
 
@@ -38,15 +58,6 @@ export async function listProjectPages() {
   } while (cursor);
 
   return pages;
-}
-
-export async function getProjectPage(pageId: string) {
-  try {
-    return await notionRequest<NotionPage>(`/pages/${pageId}`);
-  } catch (error) {
-    if (error instanceof SyncError && error.category === "not_found") return null;
-    throw error;
-  }
 }
 
 export async function listPageBlocks(pageId: string) {
