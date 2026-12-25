@@ -22,7 +22,7 @@ const mobileNavItems = [
   },
   {
     href: "/journal",
-    label: "Archive",
+    label: "Journal",
     icon: "/assets/nav/icon-archive.svg",
     fontClass: "font-[family-name:var(--font-fira-sans)] font-normal",
   },
@@ -55,9 +55,9 @@ export function SiteHeader() {
           <img
             alt=""
             src="/assets/nav/tedi-studio-submark.png"
-            width={24}
-            height={24}
-            className="block max-w-none dark:invert"
+            width={70}
+            height={36}
+            className="block h-9 w-auto max-w-none dark:invert"
           />
         </Link>
         <nav className="flex w-[180px] items-center justify-between">
