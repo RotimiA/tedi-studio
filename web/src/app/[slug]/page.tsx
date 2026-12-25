@@ -65,8 +65,8 @@ function formatDate(value: string) {
 export default function PostPage({params}: {params: Promise<{slug: string}>}) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-16">
-      <Link href="/" className="text-sm underline">
-        Home
+      <Link href="/journal" className="text-sm underline">
+        Journal
       </Link>
       <Suspense fallback={<p>Loading post…</p>}>
         <Post params={params} />

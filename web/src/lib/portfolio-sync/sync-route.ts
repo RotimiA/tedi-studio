@@ -95,7 +95,7 @@ function revalidateChanged(results: SyncResult[], scope: Scope) {
   );
   if (!changed) return;
 
-  const paths = new Set(scope === "posts" ? ["/"] : ["/", "/projects"]);
+  const paths = new Set(scope === "posts" ? ["/", "/journal"] : ["/", "/projects"]);
   for (const result of results) {
     if (scope === "posts") {
       if (result.slug) paths.add(`/${result.slug}`);

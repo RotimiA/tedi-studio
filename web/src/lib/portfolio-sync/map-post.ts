@@ -31,7 +31,7 @@ export type PostSyncPlan = {
 
 const WEBSITE_TYPES = new Set(["blog", "tech", "launch", "inspiration"]);
 const OFFSITE_TYPES = new Set(["email", "newsletter", "podcast"]);
-const RESERVED_SLUGS = new Set(["api", "projects"]);
+const RESERVED_SLUGS = new Set(["about", "api", "contact", "journal", "projects"]);
 
 export function planPost(page: NotionPage, blocks: NotionBlock[]): PostSyncPlan {
   const warnings: string[] = [];
